@@ -1,0 +1,199 @@
+================================================================================
+ECE342 Computer Organization — Fall 2026, Nile University
+Project 3, Option 2 — Detailed Team Contributions and Artifact Ownership
+Bit 0 vs. Bit 31 Fault Propagation and Software Fault Tolerance in MIPS
+================================================================================
+
+Instructor / TA — Eng. Salma Moustafa
+Submission deadline — Saturday, December 19, 2026
+Individual submission — Each of the five members uploads the complete project
+archive through LMS.
+
+Final campaign — 2,363 recorded MARS 4.5 executions, including 2,158
+fault-injected runs and 205 clean runs, with seed 42. The 142 fault-injected
+D00 pilot runs are included in the full campaign total. The recorded dataset
+contains no non-OK runs, duplicate experiment records, or clean false-positive
+alerts.
+
+--------------------------------------------------------------------------------
+M1 — Jana Ezzat | Student ID 241002296 | Contribution 20%
+--------------------------------------------------------------------------------
+
+Core role — Bubble Sort and Fibonacci baseline development and testing.
+
+1. Baseline programs in 01_Baseline/
+   - bubble_sort.asm — 206 D00 dynamic instructions, comprising 57 R-type,
+     129 I-type, and 20 J-type instructions.
+   - fibonacci.asm — 148 D00 dynamic instructions, comprising 60 R-type,
+     78 I-type, and 10 J-type instructions.
+   - Replaced interactive input in Bubble Sort with deterministic input for
+     consistent benchmark execution.
+
+2. MARS 4.5 testing and QA
+   - Verified the baseline outputs and instruction counts for both programs.
+   - Archived the test evidence in:
+     01_Baseline/JANA/bubble_sort_MARS.png
+     01_Baseline/JANA/fibonacci_MARS.png
+   - Contributed to the D00 baseline verification in QA_Checklist item 3.
+
+3. IEEE paper contribution
+   - Contributed to the abstract, introduction, and benchmark descriptions for
+     Bubble Sort and Fibonacci.
+   - Reviewed the reported outcomes for both benchmarks.
+
+--------------------------------------------------------------------------------
+M2 — Omar Mohamed Ibrahim Mohamed | Student ID 241001128 | Contribution 20%
+--------------------------------------------------------------------------------
+
+Core role — Matrix Multiplication and Array Checksum baseline development and
+testing, analytical expectations, project coordination, and paper integration.
+Omar recorded the MARS demonstrations and the Excel results for the video.
+
+1. Baseline programs in 01_Baseline/
+   - matrix_multiplication.asm — 1,469 D00 dynamic instructions, comprising
+     851 R-type, 517 I-type, and 101 J-type instructions.
+     D00 expected output:
+     14 18 20 24 42 54 64 76 70 90 108 128 98 126 152 180
+   - array_checksum.asm — 65 D00 dynamic instructions, comprising 16 R-type,
+     43 I-type, and 6 J-type instructions. D00 expected output: 23.
+
+2. MARS 4.5 testing and analytical expectations
+   - Verified both programs and archived the test evidence in:
+     01_Baseline/OMAR/matrix_multiplication_MARS.png
+     01_Baseline/OMAR/array_checksum_MARS.png
+   - Formulated the seven predictions recorded in the Analytical_vs_Actual
+     worksheet of experiment_results.xlsx.
+   - Documented three matches, three partial matches, and one mismatch between
+     analytical expectations and observed outcomes.
+
+3. Project integration and IEEE paper contribution
+   - Coordinated the team and reconciled the raw CSV, Excel workbook, and
+     compiled IEEE paper as part of QA_Checklist items 3 and 8.
+   - Maintained 06_IEEE_Paper/references.bib, which contains 16 references.
+   - Contributed to Related Work, the comparison of analytical expectations
+     with observations, Limitations and Future Work, and the Conclusion.
+
+--------------------------------------------------------------------------------
+M3 — Mohamed Mostafa | Student ID 241001272 | Contribution 20%
+--------------------------------------------------------------------------------
+
+Core role — Python and MARS automation, the Excel workbook, statistical
+analysis, figures, and QA.
+
+1. Automation and data records
+   - Maintained run_campaign_b_2100.py and run_experiments.py for the
+     full campaign and the D00 pilot, respectively.
+   - Produced the recorded campaign results in raw_results.csv and the
+     experiment manifest in campaign_manifest.csv.
+   - Maintained update_excel_from_csv.py for importing records into the
+     Raw_Results worksheet.
+
+2. Statistical analysis and workbook
+   - Built and maintained experiment_results.xlsx with eight worksheets:
+     Dashboard, Raw_Results, Baselines_Golden, Bit0_vs_Bit31, By_Program,
+     Protection_Summary, Analytical_vs_Actual, and QA_Checklist.
+   - Maintained analyze_and_plot.py and the statistical outputs. The analysis
+     reports Wilson 95% confidence intervals and separates Fisher exact tests
+     for all fault-injected runs from tests for unprotected runs.
+
+3. Figures and documentation
+   - Generated the seven publication figures in PNG and PDF formats.
+   - Maintained the root README.md and documented the dataset, workbook, and
+     figures. Contributed to QA_Checklist items 1, 2, 9, and 10.
+
+4. IEEE paper contribution
+   - Contributed to Experimental Setup, automation methodology, statistical
+     analysis, and results reporting.
+
+--------------------------------------------------------------------------------
+M4 — Ali Ahmed | Student ID 241000974 | Contribution 20%
+--------------------------------------------------------------------------------
+
+Core role — Fault-injection framework, fault-model documentation, and
+target-sensitivity analysis.
+
+1. Framework and pilot artifacts
+   - Developed the fault-injection framework recorded in
+     04_Automation_and_Data/generate_fi.py.
+   - Prepared the 142 instrumented D00 pilot ASM variants in
+     02_Fault_Injection/ across the nine target categories used in the study:
+     FI-DATA, FI-RA, FI-PTR, FI-ACCUM, FI-INNER, FI-OUTER, FI-COUNTER,
+     FI-COL, and FI-ARITH.
+
+2. Verification and target analysis
+   - Reviewed the recorded bit and mask fields and checked the campaign
+     status records as part of QA_Checklist items 5 and 6.
+   - Reviewed the target-sensitivity results, table, and figure.
+
+3. IEEE paper contribution
+   - Contributed to the fault-model description, the Bit 0 versus Bit 31
+     comparison, and the target-sensitivity analysis.
+
+--------------------------------------------------------------------------------
+M5 — Khaled Salem | Student ID 241000608 | Contribution 20%
+--------------------------------------------------------------------------------
+
+Core role — Software fault protection, false-positive verification, and
+instruction-overhead analysis.
+
+1. Protected programs in 03_Protections/
+   - Implemented four redundancy variants for Bubble Sort, Fibonacci,
+     Matrix Multiplication, and Array Checksum.
+   - Implemented two ABFT checksum variants for Matrix Multiplication and
+     Array Checksum.
+   - Implemented three pointer validation variants for Bubble Sort,
+     Matrix Multiplication, and Array Checksum.
+   - Documented why pointer validation was excluded from Fibonacci.
+
+2. Verification and overhead analysis
+   - Verified zero recorded false-positive alerts across 137 clean
+     protected runs.
+   - Evaluated dynamic instruction overhead relative to clean baselines for
+     the same input datasets and contributed to the Pareto analysis.
+   - Compared the recorded outcomes for redundancy and ABFT on the
+     arithmetic benchmarks, including the residual SDC observed with
+     redundancy and zero observed SDC with ABFT in those runs.
+
+3. IEEE paper contribution
+   - Contributed to the descriptions of the protection techniques, the
+     instruction-overhead evaluation, and the Pareto discussion.
+
+--------------------------------------------------------------------------------
+Shared Team Deliverables
+--------------------------------------------------------------------------------
+
+- README.md — Project overview, team roster, recorded results, and repository
+  structure. Located at the root of the submission package.
+- 01_Baseline/ — Four baseline programs and four MARS 4.5 test screenshots
+  in the JANA and OMAR folders.
+- 02_Fault_Injection/ — 142 instrumented D00 pilot ASM variants.
+- 03_Protections/ — Nine protected ASM variants.
+- 04_Automation_and_Data/ — Project scripts, raw datasets, campaign
+  manifest, Excel workbook, and derived statistics and tables.
+- 05_Documentation/ — Team_Responsibilities.docx and
+  Team_Detailed_Contributions.txt.
+- 06_IEEE_Paper/ — main.tex, references.bib, latex_tables.tex, seven figures
+  in PNG and PDF formats, and ECE342_Project3_Option2_Paper.pdf.
+- Individual LMS submission — Each member uploads the complete project
+  archive independently by the submission deadline.
+
+--------------------------------------------------------------------------------
+Excluded Exploratory Work
+--------------------------------------------------------------------------------
+
+The exploratory multi-bit prototype and its outputs are excluded from the
+submission archive, the IEEE paper, and the reported statistics.
+
+--------------------------------------------------------------------------------
+Academic Integrity and AI-Assistance Disclosure
+--------------------------------------------------------------------------------
+
+The student team developed and tested the MIPS benchmarks, ran the MARS 4.5
+experiments, and reviewed the recorded results. AI assistance supported
+debugging Python scripts, checking spreadsheet formulas and statistical
+rounding, formatting LaTeX and project documents, and editing prose.
+AI assistance also supported editing the team’s screen recording and preparing English captions. The
+team reviewed the AI suggestions and takes responsibility for the final
+analysis, conclusions, and submitted materials.
+
+================================================================================

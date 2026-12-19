@@ -1,0 +1,238 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{url}
+
+\begin{document}
+
+\title{The Effect of Bit Position on Fault Propagation and Software-Protection Effectiveness in MIPS}
+
+\author{
+\IEEEauthorblockN{Jana Ezzat, Omar Mohamed Ibrahim Mohamed, Mohamed Mostafa, Ali Ahmed, Khaled Salem}
+\IEEEauthorblockA{\textit{Department of Computer Engineering, Nile University}, Giza, Egypt\\
+Student IDs in author order:\\
+241002296, 241001128, 241001272, 241000974, 241000608}
+}
+
+\maketitle
+
+\begin{abstract}
+Transient hardware faults can corrupt processor state, leading to silent data corruption (SDC), crashes, or non-terminating loops. We evaluate software-implemented hardware fault tolerance (SIHFT) in MARS~4.5 across four deterministic MIPS32 benchmarks using 2{,}363 automated executions: 205 fault-free runs (68 unprotected baselines and 137 protected clean runs) and 2{,}158 single-shot XOR fault-injection runs equally split between Bit~0 (LSB, $n=1{,}079$) and Bit~31 (MSB/sign bit, $n=1{,}079$) across 21 program--target pairs (100--104 runs per pair, deterministic \texttt{seed=42}). No assembly/harness errors or clean false-positive alerts occurred. \emph{Hang} failures occurred exclusively on Bit~31 (11.2\% vs.\ 0.0\%, $p<0.001$), whereas Bit~0 produced substantially higher \emph{Masked} (15.8\% vs.\ 3.1\%, $p<0.001$) and \emph{SDC} (23.7\% vs.\ 16.4\%, $p<0.001$) rates. On unprotected runs ($n=341$ per bit), Bit~31 also raised \emph{Crash} significantly (46.9\% vs.\ 32.6\%, $p<0.001$). Return-address flips (\texttt{FI-RA}) crashed in 100.0\% of runs, while data flips (\texttt{FI-DATA}) produced the largest \emph{SDC} share (53.2\%). \texttt{redundancy} (EDDI) achieved the highest detection rate (72.43\%) at 93.65\% macro overhead (7.735 detection per 10\% overhead), \texttt{abft\_checksum} eliminated observed \emph{SDC} (0.00\% vs.\ 48.40\% on its matched unprotected kernels) at 62.63\% overhead (7.728 detection per 10\% overhead), and \texttt{pointer\_val} had the lowest overhead (47.07\%) with 34.85\% detection and 0.00\% \emph{Hang}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+MIPS, fault injection, soft errors, bit position, silent data corruption, SIHFT, EDDI, ABFT, pointer validation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Radiation-induced soft errors remain a central threat to processor dependability \cite{baumann2005radiation}. Software-based fault injection emulates transient bit flips to measure how architectural corruption propagates to program-level failures \cite{hsueh1997fault,kanawati1995ferrari}. Knowing whether single-bit upsets strike the least significant bit (LSB, Bit~0) versus the most significant/sign bit (MSB, Bit~31) helps designers prioritize low-overhead software protections where silent data corruption (SDC), crashes, or infinite loops are most severe.
+
+This work makes four contributions:
+\begin{enumerate}
+  \item an automated Python--MARS~4.5 pipeline executing 2{,}363 reproducible runs (205 clean and 2{,}158 fault-injected, \texttt{seed=42}) with automatic five-outcome classification, zero false positives, and dataset-paired dynamic overhead measurement;
+  \item a balanced Bit~0 vs.\ Bit~31 study covering four MIPS32 kernels, nine fault-injection target locations, and 21 program--target pairs (100--104 runs per pair);
+  \item a comparative evaluation of three SIHFT schemes (\texttt{redundancy}, \texttt{abft\_\allowbreak{}checksum}, and \texttt{pointer\_\allowbreak{}val}) reporting Wilson 95\% confidence intervals, Fisher exact tests across both all-injected and unprotected scopes, and macro vs.\ run-weighted instruction overhead; and
+  \item extended target-site sensitivity and Pareto cost-effectiveness analyses, plus a stability check against the embedded 142-run baseline pilot (\texttt{D00}).
+\end{enumerate}
+
+\section{Related Work}
+Prior fault-injection research highlights how microarchitectural state turns transient upsets into SDC \cite{papadimitriou2023silent}, motivating data-flow-sensitive fault-space pruning and careful separation of pre-read versus post-read injection sites \cite{pusz2021dataflow}. Classic software-level defenses trade dynamic instruction overhead for detection coverage: Error Detection by Duplicated Instructions (EDDI) executes shadowed arithmetic and compares operands prior to commit \cite{oh2002eddi}, Control-Flow Checking by Software Signatures (CFCSS) monitors basic-block transitions \cite{oh2002cfcss}, and SWIFT combines instruction duplication with refined control-flow checks \cite{reis2005swift}. Algorithm-Based Fault Tolerance (ABFT) encodes arithmetic invariants such as row/column checksums directly into matrix kernels \cite{huang1984abft}, while SoftBound enforces spatial bounds metadata for pointer safety in C \cite{nagarakatte2009softbound}.
+
+More recent literature surveys software fault tolerance in real-time systems \cite{reghenzani2023survey} and advances compiler-injected SIHFT for embedded operating systems \cite{baroffio2023compiler}, enhanced automated software fault detection (ASPIS) \cite{baroffio2024aspis}, and integrated resilience frameworks such as ASTRAEUS \cite{reghenzani2025astraeus}. Published overhead figures from those frameworks target distinct ISAs, compilers, and hardware pipelines; accordingly, we treat them strictly as directional background rather than direct numerical equivalents to our MARS~4.5 MIPS32 instruction counts \cite{vollmar2006mars,patterson2020cod}.
+
+\section{Fault Model and Injection Methodology}
+Single-shot XOR injections flip exactly one bit per execution: Bit~0 (\texttt{0x00000001}, LSB) or Bit~31 (\texttt{0x80000000}, MSB/sign bit). Multi-bit flips are outside the primary experimental scope. Nine benchmark-relevant target sites are instrumented: data values (\texttt{FI-DATA}), accumulator (\texttt{FI-ACCUM}), arithmetic intermediate (\texttt{FI-ARITH}), loop counter (\texttt{FI-COUNTER}), inner loop index (\texttt{FI-INNER}), outer loop index (\texttt{FI-OUTER}), column index (\texttt{FI-COL}), memory pointer (\texttt{FI-PTR}), and return address (\texttt{FI-RA}). Following pre-read vs.\ post-read fault-injection taxonomy \cite{pusz2021dataflow}, \texttt{FI-DATA} operates \emph{post-\texttt{lw}} (register) in \texttt{bubble\_sort} and \texttt{fibonacci}, and \emph{pre-\texttt{lw}} (memory word) in \texttt{matrix\_multiplication} and \texttt{array\_checksum}.
+
+Each run maps to exactly one mutually exclusive outcome, evaluated in priority order:
+\begin{enumerate}
+  \item \emph{Hang}: exceeded the 100{,}000-instruction limit or 12.0\,s subprocess timeout.
+  \item \emph{Crash}: runtime/alignment exception or simulator error exit code.
+  \item \emph{Detected}: emitted the uppercase \texttt{DETECTED} tag prior to halting (checked on clean protected runs for false positives).
+  \item \emph{SDC}: terminated normally without \texttt{DETECTED}, with missing or mismatched \texttt{RESULT:} payload.
+  \item \emph{Masked}: terminated normally without \texttt{DETECTED} and matched the dataset's golden \texttt{RESULT:} payload exactly.
+\end{enumerate}
+
+\section{Experimental Setup}
+
+\subsection{Toolchain and Reproducible Campaign Design}
+Experiments executed on Windows~10 using Python~3.11.9, Java~21.0.10, and MARS~4.5 \cite{vollmar2006mars} in headless CLI mode (\texttt{nc sm me ic}, 100{,}000-instruction cap, 12.0\,s timeout). The multi-dataset campaign harness (\texttt{run\_campaign\_b\_2100.py}, 6 parallel workers, fixed \texttt{seed=42}) patched deterministic input variants, validated all injection anchors in memory, and executed:
+\begin{itemize}
+  \item \texttt{bubble\_\allowbreak{}sort}: 17 datasets $\times$ 5 targets $\times$ 3 protections $= 510$ FI runs (102/pair) $+$ 51 clean runs;
+  \item \texttt{fibonacci}: 25 datasets $\times$ 4 targets $\times$ 2 protections $= 400$ FI runs (100/pair) $+$ 50 clean runs;
+  \item \texttt{array\_\allowbreak{}checksum}: 13 datasets $\times$ 5 targets $\times$ 4 protections $= 520$ FI runs (104/pair) $+$ 52 clean runs;
+  \item \texttt{matrix\_\allowbreak{}multiplication}: 13 datasets $\times$ 7 targets $\times$ 4 protections $= 728$ FI runs (104/pair) $+$ 52 clean runs.
+\end{itemize}
+In total, 2{,}158 fault-injected runs and 205 clean runs (68 unprotected baselines + 137 clean protected runs) yielded 2{,}363 executions. The original 142-run pilot (\texttt{D00}, 71 Bit~0 and 71 Bit~31) is \emph{embedded inside} the 2{,}158 runs rather than added separately. Dynamic instruction overhead is always computed relative to the \emph{matched} \texttt{dataset\_id} clean baseline, while overall scheme overhead is reported both run-weighted across datasets and macro-averaged (equal weight per applicable program).
+
+\subsection{MIPS32 Benchmarks and Protection Schemes}
+Within the MIPS32 ISA context \cite{patterson2020cod}, the four verified \texttt{D00} baselines totaled 1{,}888 dynamic instructions (984 R-type, 767 I-type, 137 J-type):
+\begin{itemize}
+  \item \texttt{bubble\_\allowbreak{}sort} (\texttt{D00}: 206 instrs; 57\,R/129\,I/20\,J; golden \texttt{1 2 4 5 8}; 17-dataset mean baseline: 208.24 instrs),
+  \item \texttt{fibonacci} (\texttt{D00}: 148 instrs; 60\,R/78\,I/10\,J; golden \texttt{0 1 1 2 3 5 8 13 21 34}; 25-dataset mean baseline: 246.00 instrs),
+  \item \texttt{matrix\_\allowbreak{}multiplication} (1{,}469 instrs; 851\,R/517\,I/101\,J; golden 16-element $4\times 4$ product \texttt{14 18 20 24 42 54 64 76 70 90 108 128 98 126 152 180}),
+  \item \texttt{array\_\allowbreak{}checksum} (65 instrs; 16\,R/43\,I/6\,J; golden \texttt{23}).
+\end{itemize}
+Interactive \texttt{syscall 5} input in \texttt{bubble\_sort} was replaced by embedded deterministic data for unattended CLI runs. Three SIHFT schemes were tested on their applicable kernels:
+\begin{itemize}
+  \item \textbf{Redundancy (EDDI-style, $n=682$, all 4 kernels):} duplicates operations on shadow registers and compares results via \texttt{bne} checks before commit \cite{oh2002eddi}.
+  \item \textbf{ABFT Checksum ($n=312$, \texttt{array\_checksum} and \texttt{matrix\_multiplication}):} checks arithmetic invariants using \texttt{addu} checksum accumulation \cite{huang1984abft}.
+  \item \textbf{Pointer Validation ($n=482$, \texttt{bubble\_sort}, \texttt{array\_checksum}, \texttt{matrix\_multiplication}):} checks spatial bounds (\texttt{sltu}) and 4-byte word alignment (\texttt{andi}) prior to memory access \cite{nagarakatte2009softbound}. It is intentionally omitted from \texttt{fibonacci}, which uses no data pointer.
+\end{itemize}
+
+\section{Results and Analysis}
+
+\subsection{Campaign Integrity}
+All 2{,}363 runs passed every automated quality gate: 0 assembly/runtime harness errors (\texttt{non\_ok = 0}), 0 duplicate tuples, 0 unbalanced program--target pairs (all 21 pairs contain 100--104 runs, split exactly 50/50 between Bit~0 and Bit~31), and 0 false-positive \texttt{DETECTED} alerts across the 205 clean executions. Overall outcomes across the 2{,}158 fault-injected runs were 813 \emph{Detected} (37.7\%), 588 \emph{Crash} (27.2\%), 433 \emph{SDC} (20.1\%), 203 \emph{Masked} (9.4\%), and 121 \emph{Hang} (5.6\%).
+
+\subsection{Bit 0 vs.\ Bit 31 Comparison}
+Table~\ref{tab:bit_comparison} (all injected, $n=1{,}079$ per bit) and Table~\ref{tab:bit_comparison_unprotected} (unprotected only, $n=341$ per bit) present exact counts and Fisher exact $p$-values. Fig.~\ref{fig:bit_and_heatmap} (left) plots all-injected percentages with 95\% Wilson confidence intervals:
+\begin{itemize}
+  \item \textbf{Hang:} exclusively triggered by Bit~31---11.2\% (CI $[9.47, 13.24]$) vs.\ 0.0\% ($[0.00, 0.35]$), $p<0.001$---and 20.2\% vs.\ 0.0\% on unprotected runs ($p<0.001$), because flipping the sign bit turns positive loop counters negative and stalls termination until the 100{,}000-instruction cap.
+  \item \textbf{Masked:} fivefold higher on Bit~0 overall---15.8\% ($[13.70, 18.05]$) vs.\ 3.1\% ($[2.19, 4.26]$), $p<0.001$---and 20.8\% vs.\ 6.7\% unprotected ($p<0.001$).
+  \item \textbf{SDC:} significantly higher on Bit~0---23.7\% ($[21.28, 26.35]$) vs.\ 16.4\% ($[14.31, 18.73]$), $p<0.001$---and nearly doubled unprotected (46.6\% vs.\ 26.1\%, $p<0.001$).
+  \item \textbf{Crash:} slightly higher on Bit~31 overall without crossing $\alpha=0.05$---29.1\% ($[26.47, 31.88]$) vs.\ 25.4\% ($[22.89, 28.08]$), $p=0.059$---yet strongly elevated on \emph{unprotected} runs (46.9\% vs.\ 32.6\%, $p<0.001$), indicating that protections intercept a large share of MSB-induced crashes and convert them into \emph{Detected} outcomes (40.2\% vs.\ 35.1\%, $p=0.016$).
+\end{itemize}
+
+\begin{figure*}[!t]
+  \centering
+  \begin{minipage}[c]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5.6cm,keepaspectratio]{figures/fig1_outcome_by_bit.pdf}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.42\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5.6cm,keepaspectratio]{figures/fig5_target_bit_heatmap.pdf}
+  \end{minipage}
+  \caption{Fault-injection outcome distribution comparing Bit~0 vs.\ Bit~31 with 95\% Wilson confidence intervals (left, $n=1{,}079$ per bit), and target-site by bit-position vulnerability heatmap (right; cell percentages denote unmitigated failure rate \texttt{SDC+Crash+Hang}, while labels show the dominant overall outcome and cell count).}
+  \label{fig:bit_and_heatmap}
+\end{figure*}
+
+The heatmap in Fig.~\ref{fig:bit_and_heatmap} (right) confirms strong target-by-bit interaction: \texttt{FI-COL} ($n=52$/bit) and \texttt{FI-OUTER} ($n=103$/bit) exhibit 0.0\% unmitigated failure at Bit~0 (dominated by \emph{Masked}: 75.0\% and 70.9\%, respectively), whereas Bit~31 flips induce 50.0\% unmitigated \emph{Hang} on \texttt{FI-COL} and raise unmitigated failures on \texttt{FI-OUTER} to 58.3\% (33.0\% \emph{Crash}, 25.2\% \emph{Hang}).
+
+Per-benchmark results in Fig.~\ref{fig:by_program} reflect clear workload dependence. Under Bit~31, \texttt{fibonacci} ($n=200$/bit) splits strictly between \emph{Detected} (37.5\%) and \emph{Crash} (62.5\%) with zero \emph{Masked}, \emph{SDC}, or \emph{Hang} outcomes; under Bit~0 it yields 37.5\% \emph{Detected}, 37.5\% \emph{SDC}, and 25.0\% \emph{Crash}. \texttt{bubble\_sort} ($n=255$/bit) rises from 32.9\% unmitigated failure at Bit~0 (84/255) to 50.2\% at Bit~31 (128/255), while \texttt{matrix\_multiplication} ($n=364$/bit) rises from 45.3\% to 55.8\% and carries the largest Bit~31 \emph{Hang} share (21.4\%, 78/364) due to triple-nested loops. \texttt{array\_checksum} ($n=260$/bit) stays at 60.0\% unmitigated failure on both bits (Bit~0: 30.0\% \emph{SDC}, 30.0\% \emph{Crash}; Bit~31: 30.0\% \emph{SDC}, 20.0\% \emph{Crash}, 10.0\% \emph{Hang}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_outcome_by_program.pdf}
+  \caption{Outcome distribution stratified by benchmark and injected bit position (B0 vs.\ B31).}
+  \label{fig:by_program}
+\end{figure}
+
+\subsection{Protection Effectiveness and Instruction Overhead}
+Table~\ref{tab:protection_summary} and Fig.~\ref{fig:prot_and_oh} compare outcome distributions and dataset-paired dynamic instruction overhead across the four schemes (mean overhead across all 137 clean protected runs is 71.9\%):
+\begin{itemize}
+  \item \textbf{Unprotected (\texttt{none}, $n=682$):} 0.00\% \emph{Detected}, 36.36\% \emph{SDC} (248), 39.74\% \emph{Crash} (271), 10.12\% \emph{Hang} (69), and 13.78\% \emph{Masked} (94).
+  \item \textbf{Redundancy (EDDI, $n=682$):} 72.43\% \emph{Detected} (494, CI $[68.96, 75.65]$), 7.48\% \emph{SDC} (51, CI $[5.73, 9.70]$), 19.94\% \emph{Crash} (136), 0.00\% \emph{Hang}, and 0.15\% \emph{Masked} (1, on \texttt{matrix\_multiplication}). Macro overhead is 93.65\% (run-weighted 91.68\%), spanning 83.00\% $\pm$ 2.44\% on \texttt{fibonacci} (80.68--89.74\%), 92.23\% $\pm$ 1.59\% on \texttt{bubble\_sort} (89.72--95.05\%), 93.85\% on \texttt{array\_checksum}, and 105.51\% on \texttt{matrix\_multiplication}.
+  \item \textbf{ABFT Checksum ($n=312$):} 48.40\% \emph{Detected} (151, CI $[42.91, 53.93]$), \textbf{0.00\% \emph{SDC}} (0, CI $[0.00, 1.22]$), 25.00\% \emph{Crash} (78), 16.67\% \emph{Hang} (52), and 9.94\% \emph{Masked} (31). Macro and run-weighted overhead both equal 62.63\% (56.92\% on \texttt{array\_checksum}; 68.35\% on \texttt{matrix\_multiplication}).
+  \item \textbf{Pointer Validation ($n=482$):} 34.85\% \emph{Detected} (168, CI $[30.74, 39.21]$), 27.80\% \emph{SDC} (134, CI $[23.99, 31.96]$), 21.37\% \emph{Crash} (103), \textbf{0.00\% \emph{Hang}} (0), and 15.98\% \emph{Masked} (77). Macro overhead is 47.07\% (run-weighted 46.31\%): 38.91\% $\pm$ 0.67\% on \texttt{bubble\_sort} (37.85--40.10\%), 47.69\% on \texttt{array\_checksum}, and 54.59\% on \texttt{matrix\_multiplication}.
+\end{itemize}
+
+\begin{figure*}[!t]
+  \centering
+  \begin{minipage}[c]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5.1cm,keepaspectratio]{figures/fig3_protection_effectiveness.pdf}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5.1cm,keepaspectratio]{figures/fig4_instruction_overhead.pdf}
+  \end{minipage}
+  \caption{Outcome distribution across software-protection schemes (left) and dynamic instruction-count overhead relative to dataset-matched clean baselines (right; \texttt{bubble\_sort} and \texttt{fibonacci} reflect multi-dataset means).}
+  \label{fig:prot_and_oh}
+\end{figure*}
+
+\input{latex_tables}
+
+\subsection{Target-Location Sensitivity}
+Table~\ref{tab:target_sensitivity} and Fig.~\ref{fig:target_sens} aggregate all 2{,}158 runs by target site. Return-address flips (\texttt{FI-RA}, $n=410$) produce 100.0\% \emph{Crash} under every protection and bit position because none of the evaluated schemes guard \texttt{\$ra}. \texttt{FI-DATA} ($n=410$) yields the highest \emph{SDC} rate (53.2\%; 58.0\% unmitigated at Bit~0 and 60.5\% at Bit~31), followed by \texttt{FI-ACCUM} (50.0\%, split evenly between \emph{Detected} under \texttt{redundancy}/\texttt{abft\_checksum} and \emph{SDC} under \texttt{none}/\texttt{pointer\_val}). Loop-index targets drive non-termination: \texttt{FI-COL} (25.0\% \emph{Hang}), \texttt{FI-INNER} (20.9\% \emph{Hang}), \texttt{FI-COUNTER} (12.7\% \emph{Hang}), and \texttt{FI-OUTER} (12.6\% \emph{Hang}). \texttt{FI-PTR} attains the highest detection share (63.2\%), with 100.0\% detection under both \texttt{pointer\_val} (86/86) and \texttt{redundancy} (86/86).
+
+\begin{table}[!htbp]
+\caption{Fault-Injection Outcome Sensitivity by Target Location}
+\label{tab:target_sensitivity}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Target & $n$ & Det.\% & SDC\% & Crash\% & Hang\% & Mask.\% \\
+\midrule
+FI-DATA & 410 & 32.9\% & 53.2\% & 6.1\% & 0.0\% & 7.8\% \\
+FI-ACCUM & 208 & 50.0\% & 50.0\% & 0.0\% & 0.0\% & 0.0\% \\
+FI-ARITH & 100 & 50.0\% & 25.0\% & 25.0\% & 0.0\% & 0.0\% \\
+FI-COUNTER & 204 & 56.4\% & 18.6\% & 12.3\% & 12.7\% & 0.0\% \\
+FI-INNER & 206 & 49.0\% & 10.7\% & 0.0\% & 20.9\% & 19.4\% \\
+FI-PTR & 310 & 63.2\% & 8.4\% & 22.3\% & 0.0\% & 6.1\% \\
+FI-RA & 410 & 0.0\% & 0.0\% & 100.0\% & 0.0\% & 0.0\% \\
+FI-OUTER & 206 & 35.4\% & 0.0\% & 16.5\% & 12.6\% & 35.4\% \\
+FI-COL & 104 & 37.5\% & 0.0\% & 0.0\% & 25.0\% & 37.5\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/target_sensitivity.pdf}
+  \caption{Outcome percentage distribution across the nine fault-injection target locations ($n=2{,}158$).}
+  \label{fig:target_sens}
+\end{figure}
+
+\subsection{Pareto Cost-Effectiveness Analysis}
+Table~\ref{tab:pareto_efficiency} and Fig.~\ref{fig:pareto} evaluate detection, macro overhead, and \emph{SDC} reduction relative to the pooled unprotected \emph{SDC} rate (36.36\%). All four configurations are Pareto-optimal. Crucially, \texttt{redundancy} (7.735 detection per 10\% overhead) and \texttt{abft\_checksum} (7.728) are virtually tied on raw detection efficiency (both round to 7.73), while \texttt{abft\_checksum} dominates \emph{SDC} reduction per 10\% overhead (5.806\,pp vs.\ 3.084\,pp for \texttt{redundancy} and 1.819\,pp for \texttt{pointer\_val}). \texttt{pointer\_val} minimizes overhead (47.07\%) at 7.405 detection per 10\% overhead.
+
+\begin{table}[!htbp]
+\caption{Cost-Effectiveness and Pareto Analysis of Software Protections (Macro Overhead)}
+\label{tab:pareto_efficiency}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Scheme & OH\% & Det.\% & SDC Red.\ (pp) & Det./10\% OH & Pareto \\
+\midrule
+none & 0.00 & 0.00 & 0.00 & 0.00 & Yes \\
+redundancy & 93.65 & 72.43 & 28.89 & 7.73 & Yes \\
+abft\_checksum & 62.63 & 48.40 & 36.36 & 7.73 & Yes \\
+pointer\_val & 47.07 & 34.85 & 8.56 & 7.40 & Yes \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/pareto_detection_vs_overhead.pdf}
+  \caption{Pareto frontier comparing detection rate against mean macro dynamic instruction overhead.}
+  \label{fig:pareto}
+\end{figure}
+
+\section{Discussion, Limitations, and Future Work}
+\subsection{Pilot Stability and Architectural Insights}
+Comparing the embedded \texttt{D00} pilot ($n=142$, 71 per bit) against the full campaign ($n=2{,}158$, 1{,}079 per bit) shows strong directional consistency while tightening confidence intervals and surfacing two nuances:
+\begin{itemize}
+  \item \textbf{Core bit-position effects hold:} Bit~31-only \emph{Hang} moved from 12.7\% to 11.2\% (vs.\ 0.0\% on Bit~0), Bit~0 \emph{Masked} from 14.1\% to 15.8\% (vs.\ 4.2\% to 3.1\% on Bit~31), and Bit~0 \emph{SDC} from 25.4\% to 23.7\% (vs.\ 16.9\% to 16.4\% on Bit~31).
+  \item \textbf{Crash asymmetry and Pareto tie:} In the pilot, \emph{Crash} was identical across bits (25.4\% each); at scale, Bit~31 \emph{Crash} rose to 29.1\% overall ($p=0.059$) and jumped to 46.9\% vs.\ 32.6\% unprotected ($p<0.001$). Likewise, \texttt{abft\_checksum} slightly led detection efficiency in the pilot (7.98 vs.\ 7.58), whereas in the full campaign \texttt{redundancy} (7.735) and \texttt{abft\_checksum} (7.728) converged to a virtual tie.
+  \item \textbf{Pre-read EDDI blind spot:} All 51 \emph{SDC} escapes under \texttt{redundancy} (25 in \texttt{matrix\_multiplication}, 26 in \texttt{array\_checksum}) occurred exclusively at \emph{pre-\texttt{lw}} memory-word \texttt{FI-DATA} sites, because flipping the value in memory prior to the load feeds the corrupted word to \emph{both} primary and shadow copies. By contrast, \texttt{abft\_checksum} verified end-to-end arithmetic invariants and caught 51/52 \texttt{FI-DATA} faults (1 masked, 0 \emph{SDC}).
+\end{itemize}
+
+\subsection{Limitations and Future Work}
+\begin{itemize}
+  \item \textbf{Unmatched scheme coverage:} \texttt{abft\_checksum} covers two arithmetic kernels and \texttt{pointer\_val} covers three pointer-bearing kernels. On \emph{matched} unprotected subsets, \texttt{abft\_checksum} eliminates \emph{SDC} from 48.40\% (151/312) down to 0.00\% (48.40\,pp reduction), and \texttt{pointer\_val} lowers \emph{SDC} from 35.89\% (173/482) to 27.80\% (8.09\,pp, 22.5\% relative).
+  \item \textbf{Statistical independence:} Fisher exact tests are exploratory because datasets, kernels, and fault sites are reused in paired designs across bit positions and schemes.
+  \item \textbf{Simulator and fault-model scope:} MARS~4.5 models an idealized single-cycle MIPS32 machine without caches, branch predictors, pipelines, or ECC memory; our campaign tests single-shot XOR flips on Bits~0 and~31 with fixed deterministic \texttt{seed=42} rather than full-register random sampling or multi-bit upsets.
+  \item \textbf{Future work:} Extending protection to \texttt{\$ra} (e.g., shadow return stacks or CFCSS \cite{oh2002cfcss}), adding loop-bound watchdogs to prevent Bit~31 \emph{Hang} escapes in \texttt{abft\_checksum}, combining EDDI with ABFT for pre-read memory errors, and evaluating multi-bit faults on pipelined RISC-V cores or compiler-automated flows \cite{baroffio2024aspis,reghenzani2025astraeus}.
+\end{itemize}
+
+\section{Conclusion}
+Using 2{,}363 reproducible MARS~4.5 executions (205 clean and 2{,}158 single-shot XOR fault-injected runs across 21 balanced program--target pairs), this study demonstrates that fault bit position strongly governs failure mode in MIPS32 software. Bit~31 flips uniquely cause \emph{Hang} (11.2\% overall; 20.2\% unprotected) and elevate unprotected \emph{Crash} (46.9\% vs.\ 32.6\%), while Bit~0 flips amplify \emph{SDC} (23.7\% overall; 46.6\% unprotected) and \emph{Masked} (15.8\%) outcomes. No single SIHFT technique dominates every criterion: \texttt{redundancy} achieves the highest detection (72.43\%) at 93.65\% macro overhead, \texttt{abft\_checksum} eliminates observed \emph{SDC} (0.00\%) with the highest \emph{SDC} reduction per 10\% overhead (5.806\,pp), and \texttt{pointer\_val} minimizes overhead (47.07\%) while preventing hangs and catching 100.0\% of pointer flips.
+
+\section*{Acknowledgment and AI-Assistance Disclosure}
+The authors thank Eng.\ Salma Moustafa (Nile University) for confirming the Option~2 experimental scope and evaluation requirements. In accordance with course academic integrity guidelines, AI assistance was used solely for debugging automation scripts, reviewing spreadsheet formulas and statistical rounding, formatting LaTeX tables/figures, and copy-editing prose. All MIPS32 assembly programs, MARS~4.5 executions, raw experimental datasets, numerical verifications, and final technical claims were produced and verified by the student authors.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

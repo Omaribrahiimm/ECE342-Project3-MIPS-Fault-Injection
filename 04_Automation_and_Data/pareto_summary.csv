@@ -1,0 +1,5 @@
+scheme,n,oh_mode,mean_overhead_pct,detected_pct,sdc_pct,crash_pct,hang_pct,masked_pct,sdc_reduction_pp,sdc_reduction_rel_pct,det_per_10pct_oh,sdc_red_per_10pct_oh,pareto_optimal
+none,682,macro,0.0,0.0,36.36,39.74,10.12,13.78,0.0,0.0,0.0,0.0,True
+redundancy,682,macro,93.65,72.43,7.48,19.94,0.0,0.15,28.89,79.44,7.735,3.084,True
+abft_checksum,312,macro,62.63,48.4,0.0,25.0,16.67,9.94,36.36,100.0,7.728,5.806,True
+pointer_val,482,macro,47.07,34.85,27.8,21.37,0.0,15.98,8.56,23.55,7.405,1.819,True

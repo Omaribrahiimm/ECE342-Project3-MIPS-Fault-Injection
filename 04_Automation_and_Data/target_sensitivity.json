@@ -1,0 +1,714 @@
+{
+  "total_fi_rows": 2158,
+  "targets": {
+    "FI-ACCUM": {
+      "n": 208,
+      "counts": {
+        "Detected": 104,
+        "SDC": 104,
+        "Crash": 0,
+        "Hang": 0,
+        "Masked": 0
+      },
+      "pcts": {
+        "Detected": 50.0,
+        "SDC": 50.0,
+        "Crash": 0.0,
+        "Hang": 0.0,
+        "Masked": 0.0
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 104,
+          "counts": {
+            "Detected": 52,
+            "SDC": 52,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "bit31": {
+          "n": 104,
+          "counts": {
+            "Detected": 52,
+            "SDC": 52,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      },
+      "by_protection": {
+        "abft_checksum": {
+          "n": 52,
+          "counts": {
+            "Detected": 52,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "none": {
+          "n": 52,
+          "counts": {
+            "Detected": 0,
+            "SDC": 52,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "pointer_val": {
+          "n": 52,
+          "counts": {
+            "Detected": 0,
+            "SDC": 52,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "redundancy": {
+          "n": 52,
+          "counts": {
+            "Detected": 52,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      }
+    },
+    "FI-ARITH": {
+      "n": 100,
+      "counts": {
+        "Detected": 50,
+        "SDC": 25,
+        "Crash": 25,
+        "Hang": 0,
+        "Masked": 0
+      },
+      "pcts": {
+        "Detected": 50.0,
+        "SDC": 25.0,
+        "Crash": 25.0,
+        "Hang": 0.0,
+        "Masked": 0.0
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 50,
+          "counts": {
+            "Detected": 25,
+            "SDC": 25,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "bit31": {
+          "n": 50,
+          "counts": {
+            "Detected": 25,
+            "SDC": 0,
+            "Crash": 25,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      },
+      "by_protection": {
+        "none": {
+          "n": 50,
+          "counts": {
+            "Detected": 0,
+            "SDC": 25,
+            "Crash": 25,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "redundancy": {
+          "n": 50,
+          "counts": {
+            "Detected": 50,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      }
+    },
+    "FI-COL": {
+      "n": 104,
+      "counts": {
+        "Detected": 39,
+        "SDC": 0,
+        "Crash": 0,
+        "Hang": 26,
+        "Masked": 39
+      },
+      "pcts": {
+        "Detected": 37.5,
+        "SDC": 0.0,
+        "Crash": 0.0,
+        "Hang": 25.0,
+        "Masked": 37.5
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 52,
+          "counts": {
+            "Detected": 13,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 39
+          }
+        },
+        "bit31": {
+          "n": 52,
+          "counts": {
+            "Detected": 26,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 26,
+            "Masked": 0
+          }
+        }
+      },
+      "by_protection": {
+        "abft_checksum": {
+          "n": 26,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 13,
+            "Masked": 13
+          }
+        },
+        "none": {
+          "n": 26,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 13,
+            "Masked": 13
+          }
+        },
+        "pointer_val": {
+          "n": 26,
+          "counts": {
+            "Detected": 13,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 13
+          }
+        },
+        "redundancy": {
+          "n": 26,
+          "counts": {
+            "Detected": 26,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      }
+    },
+    "FI-COUNTER": {
+      "n": 204,
+      "counts": {
+        "Detected": 115,
+        "SDC": 38,
+        "Crash": 25,
+        "Hang": 26,
+        "Masked": 0
+      },
+      "pcts": {
+        "Detected": 56.37,
+        "SDC": 18.63,
+        "Crash": 12.25,
+        "Hang": 12.75,
+        "Masked": 0.0
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 102,
+          "counts": {
+            "Detected": 64,
+            "SDC": 38,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "bit31": {
+          "n": 102,
+          "counts": {
+            "Detected": 51,
+            "SDC": 0,
+            "Crash": 25,
+            "Hang": 26,
+            "Masked": 0
+          }
+        }
+      },
+      "by_protection": {
+        "abft_checksum": {
+          "n": 26,
+          "counts": {
+            "Detected": 13,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 13,
+            "Masked": 0
+          }
+        },
+        "none": {
+          "n": 76,
+          "counts": {
+            "Detected": 0,
+            "SDC": 38,
+            "Crash": 25,
+            "Hang": 13,
+            "Masked": 0
+          }
+        },
+        "pointer_val": {
+          "n": 26,
+          "counts": {
+            "Detected": 26,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "redundancy": {
+          "n": 76,
+          "counts": {
+            "Detected": 76,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      }
+    },
+    "FI-DATA": {
+      "n": 410,
+      "counts": {
+        "Detected": 135,
+        "SDC": 218,
+        "Crash": 25,
+        "Hang": 0,
+        "Masked": 32
+      },
+      "pcts": {
+        "Detected": 32.93,
+        "SDC": 53.17,
+        "Crash": 6.1,
+        "Hang": 0.0,
+        "Masked": 7.8
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 205,
+          "counts": {
+            "Detected": 68,
+            "SDC": 119,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 18
+          }
+        },
+        "bit31": {
+          "n": 205,
+          "counts": {
+            "Detected": 67,
+            "SDC": 99,
+            "Crash": 25,
+            "Hang": 0,
+            "Masked": 14
+          }
+        }
+      },
+      "by_protection": {
+        "abft_checksum": {
+          "n": 52,
+          "counts": {
+            "Detected": 51,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 1
+          }
+        },
+        "none": {
+          "n": 136,
+          "counts": {
+            "Detected": 0,
+            "SDC": 96,
+            "Crash": 25,
+            "Hang": 0,
+            "Masked": 15
+          }
+        },
+        "pointer_val": {
+          "n": 86,
+          "counts": {
+            "Detected": 0,
+            "SDC": 71,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 15
+          }
+        },
+        "redundancy": {
+          "n": 136,
+          "counts": {
+            "Detected": 84,
+            "SDC": 51,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 1
+          }
+        }
+      }
+    },
+    "FI-INNER": {
+      "n": 206,
+      "counts": {
+        "Detected": 101,
+        "SDC": 22,
+        "Crash": 0,
+        "Hang": 43,
+        "Masked": 40
+      },
+      "pcts": {
+        "Detected": 49.03,
+        "SDC": 10.68,
+        "Crash": 0.0,
+        "Hang": 20.87,
+        "Masked": 19.42
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 103,
+          "counts": {
+            "Detected": 41,
+            "SDC": 22,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 40
+          }
+        },
+        "bit31": {
+          "n": 103,
+          "counts": {
+            "Detected": 60,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 43,
+            "Masked": 0
+          }
+        }
+      },
+      "by_protection": {
+        "abft_checksum": {
+          "n": 26,
+          "counts": {
+            "Detected": 11,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 13,
+            "Masked": 2
+          }
+        },
+        "none": {
+          "n": 60,
+          "counts": {
+            "Detected": 0,
+            "SDC": 11,
+            "Crash": 0,
+            "Hang": 30,
+            "Masked": 19
+          }
+        },
+        "pointer_val": {
+          "n": 60,
+          "counts": {
+            "Detected": 30,
+            "SDC": 11,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 19
+          }
+        },
+        "redundancy": {
+          "n": 60,
+          "counts": {
+            "Detected": 60,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      }
+    },
+    "FI-OUTER": {
+      "n": 206,
+      "counts": {
+        "Detected": 73,
+        "SDC": 0,
+        "Crash": 34,
+        "Hang": 26,
+        "Masked": 73
+      },
+      "pcts": {
+        "Detected": 35.44,
+        "SDC": 0.0,
+        "Crash": 16.5,
+        "Hang": 12.62,
+        "Masked": 35.44
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 103,
+          "counts": {
+            "Detected": 30,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 73
+          }
+        },
+        "bit31": {
+          "n": 103,
+          "counts": {
+            "Detected": 43,
+            "SDC": 0,
+            "Crash": 34,
+            "Hang": 26,
+            "Masked": 0
+          }
+        }
+      },
+      "by_protection": {
+        "abft_checksum": {
+          "n": 26,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 13,
+            "Masked": 13
+          }
+        },
+        "none": {
+          "n": 60,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 17,
+            "Hang": 13,
+            "Masked": 30
+          }
+        },
+        "pointer_val": {
+          "n": 60,
+          "counts": {
+            "Detected": 13,
+            "SDC": 0,
+            "Crash": 17,
+            "Hang": 0,
+            "Masked": 30
+          }
+        },
+        "redundancy": {
+          "n": 60,
+          "counts": {
+            "Detected": 60,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      }
+    },
+    "FI-PTR": {
+      "n": 310,
+      "counts": {
+        "Detected": 196,
+        "SDC": 26,
+        "Crash": 69,
+        "Hang": 0,
+        "Masked": 19
+      },
+      "pcts": {
+        "Detected": 63.23,
+        "SDC": 8.39,
+        "Crash": 22.26,
+        "Hang": 0.0,
+        "Masked": 6.13
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 155,
+          "counts": {
+            "Detected": 86,
+            "SDC": 0,
+            "Crash": 69,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "bit31": {
+          "n": 155,
+          "counts": {
+            "Detected": 110,
+            "SDC": 26,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 19
+          }
+        }
+      },
+      "by_protection": {
+        "abft_checksum": {
+          "n": 52,
+          "counts": {
+            "Detected": 24,
+            "SDC": 0,
+            "Crash": 26,
+            "Hang": 0,
+            "Masked": 2
+          }
+        },
+        "none": {
+          "n": 86,
+          "counts": {
+            "Detected": 0,
+            "SDC": 26,
+            "Crash": 43,
+            "Hang": 0,
+            "Masked": 17
+          }
+        },
+        "pointer_val": {
+          "n": 86,
+          "counts": {
+            "Detected": 86,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "redundancy": {
+          "n": 86,
+          "counts": {
+            "Detected": 86,
+            "SDC": 0,
+            "Crash": 0,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      }
+    },
+    "FI-RA": {
+      "n": 410,
+      "counts": {
+        "Detected": 0,
+        "SDC": 0,
+        "Crash": 410,
+        "Hang": 0,
+        "Masked": 0
+      },
+      "pcts": {
+        "Detected": 0.0,
+        "SDC": 0.0,
+        "Crash": 100.0,
+        "Hang": 0.0,
+        "Masked": 0.0
+      },
+      "by_bit": {
+        "bit0": {
+          "n": 205,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 205,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "bit31": {
+          "n": 205,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 205,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      },
+      "by_protection": {
+        "abft_checksum": {
+          "n": 52,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 52,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "none": {
+          "n": 136,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 136,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "pointer_val": {
+          "n": 86,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 86,
+            "Hang": 0,
+            "Masked": 0
+          }
+        },
+        "redundancy": {
+          "n": 136,
+          "counts": {
+            "Detected": 0,
+            "SDC": 0,
+            "Crash": 136,
+            "Hang": 0,
+            "Masked": 0
+          }
+        }
+      }
+    }
+  }
+}

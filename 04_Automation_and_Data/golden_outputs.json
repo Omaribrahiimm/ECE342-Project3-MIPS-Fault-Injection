@@ -1,0 +1,6 @@
+{
+  "bubble_sort": "1 2 4 5 8",
+  "fibonacci": "0 1 1 2 3 5 8 13 21 34",
+  "matrix_multiplication": "14 18 20 24 42 54 64 76 70 90 108 128 98 126 152 180",
+  "array_checksum": "23"
+}
